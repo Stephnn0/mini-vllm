@@ -20,6 +20,7 @@ class Scheduler:
         self.waiting: deque[Sequence] = deque()
         # Kept in admission order, so the last one is the most recently admitted.
         self.running: deque[Sequence] = deque()
+        self.num_preemptions = 0
 
     def add(self, seq: Sequence) -> None:
         assert len(seq) < self.max_model_len
@@ -68,6 +69,7 @@ class Scheduler:
     def _preempt(self, seq: Sequence) -> None:
         # Recompute-style: drop its KV and re-prefill prompt + generated tokens later.
         seq.status = SequenceStatus.WAITING
+        self.num_preemptions += 1
         self.block_manager.free(seq)
         self.waiting.appendleft(seq)
 

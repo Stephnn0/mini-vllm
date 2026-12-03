@@ -123,6 +123,7 @@ def test_preempts_most_recent_and_readmits():
     batch, is_prefill = sched.schedule()
     assert not is_prefill and batch == [a]
     assert b.status == SequenceStatus.WAITING and b.block_table == []
+    assert sched.num_preemptions == 1
     assert list(sched.waiting) == [b]
 
     sched.postprocess(batch, [7])
