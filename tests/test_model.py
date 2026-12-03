@@ -69,3 +69,19 @@ def test_greedy_decode_matches_hf(runner, hf_model, tokenizer, device):
             temperature=None,
         )[0].tolist()
         assert seq.token_ids == expected
+
+
+@torch.inference_mode()
+def test_prefill_over_cached_prefix_matches_hf(runner, hf_model, tokenizer, device, dtype):
+    bm = BlockManager(runner.num_kv_blocks, runner.block_size, enable_prefix_caching=True)
+    system = "You are a helpful assistant. Answer briefly and precisely. " * 4
+    a = Sequence(tokenizer(system + "What is 2+2?").input_ids)
+    b = Sequence(tokenizer(system + "Name a prime number.").input_ids)
+    bm.allocate(a)
+    runner.run([a], is_prefill=True)
+    bm.allocate(b)
+    assert b.num_cached_tokens >= 2 * runner.block_size
+
+    logits = runner.run([b], is_prefill=True)[0]
+    expected = hf_model(torch.tensor([b.token_ids], device=device)).logits[0, -1].float()
+    assert (logits - expected).abs().max() < atol(dtype)

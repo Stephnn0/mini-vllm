@@ -59,7 +59,7 @@ def test_admission_respects_max_num_seqs():
 
 def test_admission_respects_token_budget():
     sched, _ = make(max_num_batched_tokens=10, max_model_len=10)
-    a, b = seq(6), seq(6)
+    a, b = seq(6), Sequence([9] * 6)
     sched.add(a)
     sched.add(b)
     batch, _ = sched.schedule()
