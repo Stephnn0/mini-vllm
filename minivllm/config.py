@@ -13,6 +13,7 @@ class EngineConfig:
     max_num_batched_tokens: int = 4096
     max_model_len: int = 2048
     dtype: str = "bfloat16"
+    device: str | None = None  # None: cuda if available, else cpu
 
     def __post_init__(self):
         assert self.block_size > 0
