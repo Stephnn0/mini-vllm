@@ -13,7 +13,6 @@ class EngineConfig:
     max_num_batched_tokens: int = 4096
     max_model_len: int = 2048
     dtype: str = "bfloat16"
-    eos_token_id: int = -1
 
     def __post_init__(self):
         assert self.block_size > 0

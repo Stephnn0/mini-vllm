@@ -33,6 +33,9 @@ class BlockManager:
         block.ref_count = 1
         return block_id
 
+    def num_cached_tokens(self, seq: Sequence) -> int:
+        return 0
+
     def can_allocate(self, seq: Sequence) -> bool:
         return self.num_free_blocks >= seq.num_blocks_needed(self.block_size)
 
